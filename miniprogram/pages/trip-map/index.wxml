@@ -1,0 +1,87 @@
+<view class="trip-page">
+  <map
+    id="routeMap"
+    class="trip-map"
+    latitude="{{center.latitude}}"
+    longitude="{{center.longitude}}"
+    scale="{{scale}}"
+    markers="{{markers}}"
+    polyline="{{polylines}}"
+    include-points="{{includePoints}}"
+    bindmarkertap="onMarkerTap"
+  ></map>
+
+  <view class="map-status">
+    <view class="status-dot"></view>
+    <view class="status-text">{{plan ? '路线已同步' : '等待路线'}}</view>
+  </view>
+
+  <view class="route-panel" style="height: {{panelHeight}}rpx;">
+    <view class="resize-grip"></view>
+
+    <view
+      class="route-header"
+      catchtouchstart="onPanelResizeStart"
+      catchtouchmove="onPanelResizeMove"
+      catchtouchend="onPanelResizeEnd"
+    >
+      <view>
+        <view class="route-kicker">AI TRIP MAP</view>
+        <view class="route-title">当前路线</view>
+      </view>
+      <view class="route-count">
+        <view class="route-count-number">{{plan ? plan.stops.length : 0}}</view>
+        <view class="route-count-label">地点</view>
+      </view>
+    </view>
+
+    <view class="empty-route" wx:if="{{!plan}}">
+      <view class="empty-route-title">暂无路线</view>
+    </view>
+
+    <scroll-view class="stop-list" scroll-y wx:else>
+      <view
+        wx:for="{{plan.stops}}"
+        wx:key="id"
+        id="stop-{{item.order}}"
+        class="stop-row {{activeOrder === item.order ? 'stop-row-active' : ''}} {{draggingIndex === index ? 'stop-row-dragging' : ''}} {{dragTargetIndex === index ? 'stop-row-target' : ''}}"
+        data-order="{{item.order}}"
+        data-index="{{index}}"
+        bindtap="onStopTap"
+        bindlongpress="onStopLongPress"
+        catchtouchmove="onStopTouchMove"
+        catchtouchend="onStopTouchEnd"
+      >
+        <view class="stop-index">{{item.order}}</view>
+        <view class="stop-main">
+          <view class="stop-name">{{item.name}}</view>
+          <view class="stop-meta">{{item.area}} · {{item.durationMinutes}} 分钟 · {{item.effort === 'high' ? '步行较多' : '轻松停留'}}</view>
+          <view class="stop-nav" wx:if="{{index > 0 && item.transitAdvice}}">AI导航：{{item.transitAdvice}}</view>
+        </view>
+        <view class="drag-handle">≡</view>
+      </view>
+    </scroll-view>
+
+    <view class="transit-bar" wx:if="{{plan && activeOrder > 1}}">
+      <view class="transit-header" bindtap="toggleTransit">
+        <view class="transit-title">
+          <text wx:if="{{prevStopName}}">从 {{prevStopName}} 出发</text>
+          <text wx:else>AI 交通建议</text>
+        </view>
+        <text class="transit-toggle">{{showTransit ? '收起' : 'AI 交通建议'}}</text>
+      </view>
+      <view class="transit-body" wx:if="{{showTransit}}">
+        <view wx:if="{{transitLoading}}" class="transit-loading">
+          <view class="ai-loading-dot"></view>
+          <view class="ai-loading-dot"></view>
+          <view class="ai-loading-dot"></view>
+        </view>
+        <view wx:elif="{{transitAdvice}}" class="transit-advice">{{transitAdvice}}</view>
+        <view class="transit-actions">
+          <view class="transit-btn transit-btn-walk" bindtap="openWalkNav">步行导航</view>
+          <view class="transit-btn transit-btn-drive" bindtap="openDriveNav">驾车导航</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

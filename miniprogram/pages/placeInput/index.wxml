@@ -1,0 +1,167 @@
+<view class="input-page">
+  <view class="top-panel">
+    <view class="top-bar">
+      <view class="page-kicker">AI ROUTE STUDIO</view>
+      <text class="settings-link">云函数</text>
+    </view>
+    <view class="page-title">想去哪里</view>
+    <view class="search-shell">
+      <view class="search-mark"></view>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="想去哪里，告诉我吧。"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+      />
+    </view>
+  </view>
+
+  <view class="section search-section">
+    <view class="suggestion-list" wx:if="{{suggestions.length}}">
+      <view class="section-head">
+        <view class="section-title">相关地点</view>
+        <view class="section-note">{{suggestions.length}} 个结果</view>
+      </view>
+      <view
+        wx:for="{{suggestions}}"
+        wx:key="id"
+        class="suggestion-item {{item.selected ? 'suggestion-item-selected' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="selectSpot"
+      >
+        <view class="suggestion-main">
+          <view class="spot-name">{{item.name}}</view>
+          <view class="spot-meta">{{item.area}} · {{item.matchLabel}}</view>
+          <view class="spot-note">{{item.notice}}</view>
+          <view class="spot-guide">怎么去：{{item.routeHint}}</view>
+          <view class="spot-guide">建议：{{item.adviceText}}</view>
+        </view>
+        <view class="add-mark">{{item.selected ? '✓' : 'GO!'}}</view>
+      </view>
+    </view>
+
+    <view class="suggestion-empty" wx:elif="{{keyword}}">
+      <view class="empty-title">没有找到相关地点</view>
+      <view class="empty-text">可以换个关键词，比如“南站”“鼓楼”“省中”。</view>
+    </view>
+
+    <view class="recommend-block" wx:elif="{{!selectedSpots.length}}">
+      <view class="section-head">
+        <view class="section-title">推荐方案</view>
+        <view class="section-note">点选即可加入</view>
+      </view>
+      <view
+        wx:for="{{recommendedPlans}}"
+        wx:key="id"
+        class="plan-card"
+        data-id="{{item.id}}"
+        bindtap="selectRecommendedPlan"
+      >
+        <view class="plan-card-index">0{{index + 1}}</view>
+        <view class="plan-card-main">
+          <view class="plan-card-title">{{item.title}}</view>
+          <view class="plan-card-subtitle">{{item.subtitle}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section selected-section" wx:if="{{selectedSpots.length}}">
+    <view class="section-head">
+      <view class="section-title">已选择</view>
+      <view class="section-note">
+        {{selectedSpots.length}} 个地点
+        <text class="clear-all-btn" bindtap="clearAllSpots">清空</text>
+      </view>
+    </view>
+    <view class="selected-row">
+      <view
+        wx:for="{{selectedSpots}}"
+        wx:key="id"
+        class="selected-chip"
+        data-id="{{item.id}}"
+        bindtap="removeSpot"
+      >
+        {{item.name}} ×
+      </view>
+    </view>
+  </view>
+
+  <view class="section plan-section">
+    <view class="section-head">
+      <view class="section-title">偏好</view>
+      <view class="section-note">会自动刷新 AI 规划</view>
+    </view>
+    <textarea
+      class="need-input"
+      value="{{notes}}"
+      maxlength="140"
+      placeholder="比如：想坐地铁、不想太累、想吃鸭血粉丝、下午出发..."
+      bindinput="onNotesInput"
+    ></textarea>
+  </view>
+
+  <view class="section ai-section" wx:if="{{selectedSpots.length || aiMessage}}">
+    <view class="section-head">
+      <view class="section-title">AI 规划</view>
+      <view class="section-note">云函数自动刷新</view>
+    </view>
+    <view class="ai-bubble {{aiThinking ? 'ai-bubble-thinking' : ''}}">
+      <view class="ai-bubble-avatar">AI</view>
+      <view class="ai-bubble-body">
+        <view wx:if="{{aiThinking}}" class="ai-loading">
+          <view class="ai-loading-dot"></view>
+          <view class="ai-loading-dot"></view>
+          <view class="ai-loading-dot"></view>
+        </view>
+        <view wx:else class="ai-message">{{aiMessage || '选择地点后，AI 会自动生成路线。继续输入偏好，规划会自动刷新。'}}</view>
+      </view>
+    </view>
+    <view class="ai-plan-preview" wx:if="{{aiPlan}}">
+      <view class="ai-plan-title">{{aiPlan.title}}</view>
+      <view class="ai-plan-summary">{{aiPlan.summary}}</view>
+      <view class="ai-plan-stops">
+        <text wx:for="{{aiPlan.stops}}" wx:key="id">{{index + 1}}. {{item.name}}{{index + 1 < aiPlan.stops.length ? '  ' : ''}}</text>
+      </view>
+    </view>
+    <button class="plan-button" loading="{{planning}}" bindtap="planRoute">
+      {{planning ? '同步到地图中...' : '使用这条路线'}}
+    </button>
+  </view>
+
+  <view class="section history-section">
+    <view class="section-head">
+      <view class="section-title">历史路线</view>
+      <view class="section-note">左滑删除</view>
+    </view>
+    <view wx:if="{{!history.length}}" class="empty">暂无路线记录</view>
+    <view
+      wx:for="{{history}}"
+      wx:key="id"
+      class="history-swipe"
+    >
+      <view
+        class="history-delete"
+        data-index="{{index}}"
+        catchtap="deleteHistory"
+      >删除</view>
+      <view
+        class="history-card"
+        style="transform: translateX({{item.offsetX}}rpx);"
+        data-index="{{index}}"
+        bindtap="useHistory"
+        catchtouchstart="onHistoryTouchStart"
+        catchtouchmove="onHistoryTouchMove"
+        catchtouchend="onHistoryTouchEnd"
+      >
+        <view class="history-title">{{item.title}}</view>
+        <view class="history-summary">{{item.summary}}</view>
+        <view class="history-stops">
+          <text wx:for="{{item.stops}}" wx:key="id">{{item.name}}{{index + 1 < item.stops.length ? ' · ' : ''}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

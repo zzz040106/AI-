@@ -1,0 +1,47 @@
+{
+  "pages": [
+    "pages/trip-map/index",
+    "pages/placeInput/index"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "AI旅行",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f6f7f9"
+  },
+  "tabBar": {
+    "color": "#98a8a1",
+    "selectedColor": "#132f2a",
+    "borderStyle": "white",
+    "backgroundColor": "#fafcfb",
+    "list": [
+      {
+        "pagePath": "pages/trip-map/index",
+        "text": "地图",
+        "iconPath": "image/location.png",
+        "selectedIconPath": "image/location.png"
+      },
+      {
+        "pagePath": "pages/placeInput/index",
+        "text": "想去",
+        "iconPath": "image/plus_green.png",
+        "selectedIconPath": "image/plus_green.png"
+      }
+    ]
+  },
+  "networkTimeout": {
+    "request": 10000,
+    "connectSocket": 10000,
+    "uploadFile": 10000,
+    "downloadFile": 10000
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于在地图上显示当前位置和朝向，并辅助旅行路线规划"
+    }
+  },
+  "style": "v2",
+  "cloud": true,
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

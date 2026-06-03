@@ -1,0 +1,33 @@
+# WeChat DevTools local/private config
+project.private.config.json
+.idea/
+.vscode/
+.claude/
+
+# Dependencies and generated mini-program npm output
+node_modules/
+miniprogram/node_modules/
+miniprogram/miniprogram_npm/
+miniprogram/packageAPI/
+miniprogram/packageCloud/
+miniprogram/packageComponent/
+miniprogram/packageExtend/
+miniprogram/page/
+
+# Build/cache/temp files
+dist/
+build/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local documents and render artifacts
+*.pdf
+resume_render/
+resume_render_word/
+tools/ai_travel_resume_text.txt
+tools/add_ai_travel_to_resume.py
+
+# Secrets
+.env
+.env.*
